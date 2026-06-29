@@ -1,0 +1,21 @@
+version: 0.2
+env:
+  variables:
+    INSTANCE_ID: ""
+    CONTACT_FLOW_ID: ""
+    AWS_REGION: "us-east-1"
+phases:
+  build:
+    commands:
+      - echo "Updating contact flow content..."
+      - |
+        for flow_file in flows/*.json; do
+          FLOW_NAME=$(basename "$flow_file" .json)
+          echo "Deploying flow: $FLOW_NAME"
+          aws connect update-contact-flow-content \
+            --instance-id "$INSTANCE_ID" \
+            --contact-flow-id "$CONTACT_FLOW_ID" \
+            --content "file://$flow_file" \
+            --region "$AWS_REGION"
+          echo "Flow $FLOW_NAME deployed successfully"
+        done
